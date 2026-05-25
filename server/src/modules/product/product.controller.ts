@@ -35,18 +35,22 @@ export const getAllProducts = asyncHandler(async (req: Request, res: Response) =
   }
 
   const category = isValidate.data.category;
+  const page = Number(isValidate.data.page) || 1;
+  const limit = Number(isValidate.data.limit) || 10;
+  const skip = (page - 1) * limit;
 
   const filter = category === "all" ? {} : { category };
 
-  let products;
+  const products = await Product.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
 
-  if (category) {
-    products = await Product.find(filter).sort({ createdAt: -1 });
-  } else {
-    products = await Product.find().sort({ createdAt: -1 });
-  }
+  const totalProducts = await Product.countDocuments(filter);
 
-  res.status(200).json(products);
+  res.status(200).json({
+    products,
+    totalCount: totalProducts,
+    totalPages: Math.ceil(totalProducts / limit),
+    currentPage: page,
+  });
   return;
 });
 

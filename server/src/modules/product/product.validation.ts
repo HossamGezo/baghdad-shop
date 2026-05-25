@@ -12,6 +12,8 @@ const getProductQuerySchema = z
     category: z.enum([...ALL_CATEGORIES, "all"], {
       message: "You must enter a valid category or 'all' to see everything",
     }),
+    page: z.string().optional(),
+    limit: z.string().optional(),
   })
   .strict();
 
