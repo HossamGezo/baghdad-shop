@@ -32,6 +32,9 @@ type ProductsState = {
   automotive: ProductType[];
   singleProduct: ProductType | null;
   error: string;
+  totalPages: number;
+  currentPage: number;
+  totalCount: number;
 };
 
 // --- initialState
@@ -50,22 +53,36 @@ const initialState: ProductsState = {
   automotive: [],
   singleProduct: null,
   error: "",
+  totalPages: 0,
+  currentPage: 1,
+  totalCount: 0,
 };
 
 /**
- * @desc Get All Products By Category
- * @route /api/products?category
+ * @desc Get All Products By Category (Supports Pagination)
+ * @route /api/products?category&page&limit
  * @method GET
  * @access public
  */
 export const fetchProductsByCategory = createAsyncThunk<
-  { data: ProductType[]; category: string },
-  CategoriesType,
+  {
+    products: ProductType[];
+    totalCount: number;
+    totalPages: number;
+    currentPage: number;
+    category: string;
+  },
+  CategoriesType | { category: CategoriesType; page?: number; limit?: number },
   { rejectValue: string }
->("products/category", async (category, { rejectWithValue }) => {
+>("products/category", async (arg, { rejectWithValue }) => {
   try {
-    const response = await api.get(`/products?category=${category}`);
-    return { data: response.data, category };
+    const category = typeof arg === "string" ? arg : arg.category;
+    const page = typeof arg === "object" ? arg.page || 1 : 1;
+    const limit = typeof arg === "object" ? arg.limit || 10 : 10;
+
+    const response = await api.get(`/products?category=${category}&page=${page}&limit=${limit}`);
+
+    return { ...response.data, category };
   } catch (error) {
     return rejectWithValue(errorMsg(error));
   }
@@ -161,10 +178,18 @@ const productsSlice = createSlice({
     // --- Fetch All Products By Category
     builder.addCase(fetchProductsByCategory.fulfilled, (state, action) => {
       state.loading = false;
-      const { category, data } = action.payload;
+      const { category, products, totalPages, currentPage, totalCount } = action.payload;
 
-      const key = category as keyof Omit<ProductsState, "loading" | "error" | "singleProduct">;
-      state[key] = data;
+      const key = category as keyof Omit<
+        ProductsState,
+        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+      >;
+
+      state[key] = products;
+
+      state.totalPages = totalPages;
+      state.currentPage = currentPage;
+      state.totalCount = totalCount;
 
       state.error = "";
     });
@@ -180,7 +205,10 @@ const productsSlice = createSlice({
     builder.addCase(addProduct.fulfilled, (state, action) => {
       state.loading = false;
 
-      const key = action.payload.category as keyof Omit<ProductsState, "loading" | "error" | "singleProduct">;
+      const key = action.payload.category as keyof Omit<
+        ProductsState,
+        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+      >;
 
       if (state[key]) {
         state[key].push(action.payload);
@@ -193,7 +221,10 @@ const productsSlice = createSlice({
     builder.addCase(updateProduct.fulfilled, (state, action) => {
       state.loading = false;
 
-      const key = action.payload.category as keyof Omit<ProductsState, "loading" | "error" | "singleProduct">;
+      const key = action.payload.category as keyof Omit<
+        ProductsState,
+        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+      >;
       const updatedProduct = action.payload;
 
       const index = state[key].findIndex((p) => p._id === updatedProduct._id);
@@ -212,7 +243,10 @@ const productsSlice = createSlice({
     builder.addCase(deleteProduct.fulfilled, (state, action) => {
       state.loading = false;
       const { id, category } = action.payload;
-      const key = category as keyof Omit<ProductsState, "loading" | "error" | "singleProduct">;
+      const key = category as keyof Omit<
+        ProductsState,
+        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+      >;
       state[key] = state[key].filter((product) => product._id !== id);
     });
 

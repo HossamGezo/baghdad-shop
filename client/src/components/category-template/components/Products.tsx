@@ -7,8 +7,12 @@ import Pagination from "@components/pagination/Pagination";
 import ErrorHandler from "@components/error-handler/ErrorHandler";
 import Spinner from "@components/spinner/Spinner";
 
+// --- Custom Hooks & Actions
+import { useAppDispatch, useAppSelector } from "@app/hooks";
+import { fetchProductsByCategory } from "@features/products/productsSlice";
+
 // --- Types
-import type { CurrentProductsType, CurrentPriceType, ProductType } from "@/types/types";
+import type { CurrentProductsType, CurrentPriceType, ProductType, CategoriesType } from "@/types/types";
 
 type ProductsProps = {
   loading: boolean;
@@ -26,29 +30,51 @@ const Products = ({
   error,
   items,
 }: ProductsProps) => {
-  // --- Derived State (Filtering & Sorting)
+  const dispatch = useAppDispatch();
+  const itemsPerPage = 6;
+
+  const { totalPages: serverTotalPages, currentPage: serverCurrentPage } = useAppSelector((state) => state.products);
+
+  const isServerPaged = currentProducts !== "all-products";
+
+  const [localPage, setLocalPage] = useState<number>(0);
+
+  const page = isServerPaged ? serverCurrentPage - 1 : localPage;
+  const pages = isServerPaged ? serverTotalPages : Math.ceil(items.length / itemsPerPage) || 0;
+
   const filteredProducts = useMemo(() => {
-    // 1. Filtering
     const result =
       currentProducts === "all-products"
         ? items
         : items.filter((product: ProductType) => product.category === currentProducts);
 
-    if (currentPrice === "low-to-high")
-      return result.toSorted((a: ProductType, b: ProductType) => a.priceAfterDiscount - b.priceAfterDiscount);
+    if (currentPrice === "low-to-high") return [...result].sort((a, b) => a.priceAfterDiscount - b.priceAfterDiscount);
 
-    if (currentPrice === "high-to-low")
-      return result.toSorted((a: ProductType, b: ProductType) => b.priceAfterDiscount - a.priceAfterDiscount);
+    if (currentPrice === "high-to-low") return [...result].sort((a, b) => b.priceAfterDiscount - a.priceAfterDiscount);
 
     return result;
-  }, [currentProducts, items, currentPrice]);
+  }, [items, currentPrice, currentProducts]);
 
-  // --- Pagination Calculations
-  const [page, setPage] = useState<number>(0);
-  const itemsPerPage = 6;
-  const pages = Math.ceil(filteredProducts.length / itemsPerPage) || 0;
-  const start = page * itemsPerPage;
-  const paginatedItems = filteredProducts.slice(start, start + itemsPerPage);
+  const paginatedItems = useMemo(() => {
+    if (isServerPaged) return filteredProducts;
+
+    const start = localPage * itemsPerPage;
+    return filteredProducts.slice(start, start + itemsPerPage);
+  }, [filteredProducts, localPage, isServerPaged]);
+
+  const handlePageChange = (newPage: number) => {
+    if (isServerPaged) {
+      dispatch(
+        fetchProductsByCategory({
+          category: currentProducts as CategoriesType,
+          page: newPage + 1,
+          limit: itemsPerPage,
+        }),
+      );
+    } else {
+      setLocalPage(newPage);
+    }
+  };
 
   // --- Return JSX
   return (
@@ -71,12 +97,17 @@ const Products = ({
                 <ProductCard key={product._id} product={{ ...product }} />
               ))}
             </div>
-            <Pagination
-              pages={pages}
-              page={page}
-              setPage={setPage}
-              className="absolute -bottom-20 left-1/2 -translate-x-1/2"
-            />
+            {pages > 1 && (
+              <Pagination
+                pages={pages}
+                page={page}
+                setPage={(newPage) => {
+                  const targetPage = typeof newPage === "function" ? newPage(page) : newPage;
+                  handlePageChange(targetPage);
+                }}
+                className="absolute -bottom-20 left-1/2 -translate-x-1/2"
+              />
+            )}
           </>
         </section>
       )}

@@ -36,7 +36,7 @@ export const getAllProducts = asyncHandler(async (req: Request, res: Response) =
 
   const category = isValidate.data.category;
   const page = Number(isValidate.data.page) || 1;
-  const limit = Number(isValidate.data.limit) || 10;
+  const limit = Number(req.query.limit) || 6;
   const skip = (page - 1) * limit;
 
   const filter = category === "all" ? {} : { category };
