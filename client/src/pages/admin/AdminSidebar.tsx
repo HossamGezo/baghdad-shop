@@ -1,32 +1,34 @@
 // --- Libraries
 import { NavLink, type NavLinkProps } from "react-router";
-
-// --- RTK
-import { useAppDispatch } from "@app/hooks";
-import { logout } from "@features/auth/authSlice";
-
-// --- React Icons
 import { MdOutlineAddToPhotos, MdOutlineDashboard } from "react-icons/md";
 import { IoListSharp } from "react-icons/io5";
 import { BiBasket } from "react-icons/bi";
 import { FiLogOut, FiUsers } from "react-icons/fi";
 
-// --- Utils
+// --- RTK
+import { useAppDispatch } from "@app/hooks";
+import { logout } from "@features/auth/authSlice";
+
+// --- Utili
 import { cn } from "@utils/cn";
 
-// --- Local Components
+// --- Components
 import CustomButton from "@components/custom-button/CustomButton";
 
-// --- Custom NavLink
+// --- Types
 type CustomNavLinkProps = NavLinkProps & {
   to: string;
   children: React.ReactNode;
+  onClick?: () => void;
 };
-const CustomNavLink = ({ to, children, ...rest }: CustomNavLinkProps) => {
+
+// --- Main Component
+const CustomNavLink = ({ to, children, onClick, ...rest }: CustomNavLinkProps) => {
   return (
     <li>
       <NavLink
         to={to}
+        onClick={onClick}
         {...rest}
         className={({ isActive }) =>
           cn(
@@ -43,23 +45,24 @@ const CustomNavLink = ({ to, children, ...rest }: CustomNavLinkProps) => {
   );
 };
 
-// --- Types
 type SidebarTypeProps = {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-// --- Main Component
 const Sidebar = ({ isOpen, setIsOpen }: SidebarTypeProps) => {
-  // --- Custom RTK Hooks
   const dispatch = useAppDispatch();
 
-  // --- Handle Logout
   const handleLogout = () => {
     dispatch(logout());
   };
 
-  // --- Return JSX
+  const handleLinkClick = () => {
+    if (window.innerWidth < 768) {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <div
       onClick={(e) => {
@@ -83,27 +86,27 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarTypeProps) => {
       >
         <nav>
           <ul className="flex flex-col text-lg gap-2">
-            <CustomNavLink to="/admin" end>
+            <CustomNavLink to="/admin" end onClick={handleLinkClick}>
               <MdOutlineDashboard />
               Dashboard
             </CustomNavLink>
 
-            <CustomNavLink to="add-product">
+            <CustomNavLink to="add-product" onClick={handleLinkClick}>
               <MdOutlineAddToPhotos />
               Add Product
             </CustomNavLink>
 
-            <CustomNavLink to="products">
+            <CustomNavLink to="products" onClick={handleLinkClick}>
               <IoListSharp />
               Product List
             </CustomNavLink>
 
-            <CustomNavLink to="orders">
+            <CustomNavLink to="orders" onClick={handleLinkClick}>
               <BiBasket />
               Orders
             </CustomNavLink>
 
-            <CustomNavLink to="users">
+            <CustomNavLink to="users" onClick={handleLinkClick}>
               <FiUsers />
               Users
             </CustomNavLink>

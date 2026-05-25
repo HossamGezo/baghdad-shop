@@ -1,5 +1,5 @@
 // --- Libraries
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Suspense } from "react";
 import { Outlet } from "react-router";
 
@@ -13,20 +13,23 @@ import { cn } from "@utils/cn";
 
 // --- Main Component
 const AdminLayout = () => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(window.innerWidth >= 768);
 
-  // --- Return JSX
+  useEffect(() => {
+    const handleResize = () => {
+      setIsOpen(window.innerWidth >= 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <div className="bg-primary h-dvh overflow-hidden flex flex-col">
-      {/* --- Header --- */}
       <AdminHeader isOpen={isOpen} setIsOpen={setIsOpen} />
 
-      {/* --- Dashboard ---- */}
       <div className={cn("h-[calc(100%-76px)] sm:h-[calc(100%-84px)] flex relative")}>
-        {/* Side Bar */}
         <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
 
-        {/* Main Content */}
         <main
           className={cn(
             "p-5 h-[calc(100vh-64px)] md:h-[calc(100vh-72px)] overflow-auto custom-scrollbar bg-[#F7F7F7] flex-1",
