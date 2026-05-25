@@ -1,5 +1,5 @@
 // --- Libraries
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 // --- Local Components
 import ProductCard from "@components/card/ProductCard";
@@ -56,12 +56,27 @@ const Products = ({
   }, [items, currentPrice, currentProducts]);
 
   const paginatedItems = useMemo(() => {
-    if (isServerPaged) return filteredProducts;
+    if (isServerPaged) {
+      return filteredProducts.slice(0, itemsPerPage);
+    }
 
     const start = localPage * itemsPerPage;
     return filteredProducts.slice(start, start + itemsPerPage);
   }, [filteredProducts, localPage, isServerPaged]);
 
+  useEffect(() => {
+    if (isServerPaged) {
+      dispatch(
+        fetchProductsByCategory({
+          category: currentProducts as CategoriesType,
+          page: 1,
+          limit: itemsPerPage,
+        }),
+      );
+    }
+  }, [currentProducts, isServerPaged, dispatch]);
+
+  // دالة الانتقال بين الصفحات
   const handlePageChange = (newPage: number) => {
     if (isServerPaged) {
       dispatch(

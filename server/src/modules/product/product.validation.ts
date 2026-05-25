@@ -14,6 +14,7 @@ const getProductQuerySchema = z
     }),
     page: z.string().optional(),
     limit: z.string().optional(),
+    sort: z.string().optional(),
   })
   .strict();
 

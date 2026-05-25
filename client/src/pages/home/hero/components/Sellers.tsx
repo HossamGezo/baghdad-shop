@@ -30,14 +30,20 @@ const Sellers = () => {
           </div>
         </div>
       </div>
-      {/* --- Seller Christmas Gif */}
-      <div className="mt-5 rounded-md overflow-hidden h-55 shadow-deep">
-        <img
-          src="/images/gifs/christmas.webp"
-          alt="Christmas"
-          draggable="false"
-          className="w-full h-full object-cover object-top-right"
-        />
+
+      {/* --- Seller Christmas Video (Behaves exactly like a GIF) --- */}
+      <div className="mt-5 rounded-md overflow-hidden h-55 shadow-deep bg-black">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-label="Christmas Sale Promotion"
+          className="w-full h-full object-cover object-top-right pointer-events-none"
+        >
+          <source src="/images/gifs/christmas.webm" type="video/webm" />
+          Your browser does not support the video tag.
+        </video>
       </div>
     </div>
   );

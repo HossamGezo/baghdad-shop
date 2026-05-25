@@ -78,7 +78,8 @@ export const fetchProductsByCategory = createAsyncThunk<
   try {
     const category = typeof arg === "string" ? arg : arg.category;
     const page = typeof arg === "object" ? arg.page || 1 : 1;
-    const limit = typeof arg === "object" ? arg.limit || 10 : 10;
+
+    const limit = typeof arg === "object" ? arg.limit || 6 : 100;
 
     const response = await api.get(`/products?category=${category}&page=${page}&limit=${limit}`);
 
