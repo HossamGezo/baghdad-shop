@@ -10,6 +10,7 @@ const VerificationTokenSchema = new mongoose.Schema(
       required: true,
     },
     token: {
+      index: true,
       type: String,
       required: true,
     },
@@ -18,6 +19,8 @@ const VerificationTokenSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+VerificationTokenSchema.index({ createdAt: 1 }, { expireAfterSeconds: 3600 });
 
 export type VerificationTokenType = InferSchemaType<typeof VerificationTokenSchema>;
 

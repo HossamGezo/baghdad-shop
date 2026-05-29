@@ -60,6 +60,9 @@ const ProductSchema = new mongoose.Schema(
   },
 );
 
+ProductSchema.index({ category: 1, createdAt: -1 });
+ProductSchema.index({ createdAt: -1 });
+
 export type ProductType = InferSchemaType<typeof ProductSchema>;
 
 const Product = mongoose.model("Product", ProductSchema);

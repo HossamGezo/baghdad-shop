@@ -94,6 +94,8 @@ const OrderSchema = new mongoose.Schema(
   },
 );
 
+OrderSchema.index({ userId: 1, createdAt: -1 });
+
 export type OrderType = InferSchemaType<typeof OrderSchema>;
 
 const Order = mongoose.model("Order", OrderSchema);
