@@ -13,16 +13,15 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes("node_modules")) {
-            if (id.includes("react") || id.includes("scheduler")) {
-              return "vendor-react";
+            if (id.includes("react-icons")) {
+              return "vendor-icons";
             }
             if (id.includes("@reduxjs/toolkit") || id.includes("react-redux")) {
               return "vendor-redux";
             }
-            if (id.includes("react-router") || id.includes("axios")) {
-              return "vendor-core";
+            if (id.includes("axios")) {
+              return "vendor-axios";
             }
-            return "vendor";
           }
         },
       },
