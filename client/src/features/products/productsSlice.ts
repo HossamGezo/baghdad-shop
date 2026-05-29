@@ -19,6 +19,7 @@ const errorMsg = (error: unknown) => {
 // --- ProductsState (Types)
 type ProductsState = {
   loading: boolean;
+  categoryLoading: Record<string, boolean>;
   laptops: ProductType[];
   mobiles: ProductType[];
   specialOffers: ProductType[];
@@ -40,6 +41,7 @@ type ProductsState = {
 // --- initialState
 const initialState: ProductsState = {
   loading: false,
+  categoryLoading: {},
   laptops: [],
   mobiles: [],
   specialOffers: [],
@@ -176,105 +178,104 @@ const productsSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // --- Fetch All Products By Category
+    // --- Fetch Products By Category "Fullfilled"
+
     builder.addCase(fetchProductsByCategory.fulfilled, (state, action) => {
-      state.loading = false;
       const { category, products, totalPages, currentPage, totalCount } = action.payload;
 
       const key = category as keyof Omit<
         ProductsState,
-        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
       >;
 
       state[key] = products;
-
       state.totalPages = totalPages;
       state.currentPage = currentPage;
       state.totalCount = totalCount;
 
+      state.categoryLoading[category] = false;
       state.error = "";
     });
 
-    // --- Fetch Product By Id
+    // --- Fetch Single Product "Fullfilled"
+
     builder.addCase(fetchSingleProduct.fulfilled, (state, action) => {
       state.loading = false;
       state.singleProduct = action.payload;
       state.error = "";
     });
 
-    // --- Add Product fulfilled
+    // --- Add Product "Fullfilled"
+
     builder.addCase(addProduct.fulfilled, (state, action) => {
       state.loading = false;
-
       const key = action.payload.category as keyof Omit<
         ProductsState,
-        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
       >;
-
       if (state[key]) {
         state[key].push(action.payload);
       }
-
       state.error = "";
     });
 
-    // --- Update Product fulfilled
+    // --- Update Product "Fullfilled"
+
     builder.addCase(updateProduct.fulfilled, (state, action) => {
       state.loading = false;
-
       const key = action.payload.category as keyof Omit<
         ProductsState,
-        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
       >;
       const updatedProduct = action.payload;
-
       const index = state[key].findIndex((p) => p._id === updatedProduct._id);
       if (index !== -1) {
         state[key][index] = updatedProduct;
       }
-
       if (state.singleProduct?._id === updatedProduct._id) {
         state.singleProduct = updatedProduct;
       }
-
       state.error = "";
     });
 
-    // --- Delete Product fulfilled
+    // --- Delete Product "Fullfilled"
+
     builder.addCase(deleteProduct.fulfilled, (state, action) => {
       state.loading = false;
       const { id, category } = action.payload;
       const key = category as keyof Omit<
         ProductsState,
-        "loading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
+        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
       >;
       state[key] = state[key].filter((product) => product._id !== id);
     });
 
-    // --- Pending Case
+    // --- Handling Pending & Rejected Cases
+
+    builder.addMatcher(isAnyOf(fetchProductsByCategory.pending), (state, action) => {
+      const arg = action.meta.arg;
+      const category = typeof arg === "string" ? arg : arg.category;
+      state.categoryLoading[category] = true;
+      state.error = "";
+    });
+
+    builder.addMatcher(isAnyOf(fetchProductsByCategory.rejected), (state, action) => {
+      const arg = action.meta.arg;
+      const category = typeof arg === "string" ? arg : arg.category;
+      state.categoryLoading[category] = false;
+      state.error = action.payload || "An unexpected error occurred";
+    });
+
     builder.addMatcher(
-      isAnyOf(
-        fetchProductsByCategory.pending,
-        fetchSingleProduct.pending,
-        addProduct.pending,
-        updateProduct.pending,
-        deleteProduct.pending,
-      ),
+      isAnyOf(fetchSingleProduct.pending, addProduct.pending, updateProduct.pending, deleteProduct.pending),
       (state) => {
         state.loading = true;
         state.error = "";
       },
     );
 
-    // --- Rejected Case
     builder.addMatcher(
-      isAnyOf(
-        fetchProductsByCategory.rejected,
-        fetchSingleProduct.rejected,
-        addProduct.rejected,
-        updateProduct.rejected,
-        deleteProduct.rejected,
-      ),
+      isAnyOf(fetchSingleProduct.rejected, addProduct.rejected, updateProduct.rejected, deleteProduct.rejected),
       (state, action) => {
         state.loading = false;
         state.error = action.payload || "An unexpected error occurred";

@@ -30,9 +30,9 @@ type HomeProductsSectionProps = React.ComponentProps<"section"> & {
 const HomeProductsSection = ({ excludeId, categoryKey, to, title, className, ...rest }: HomeProductsSectionProps) => {
   // --- Fetch Data
   const state = useAppSelector((state) => state.products);
-  const loading = state.loading;
-  const products = state[categoryKey] as ProductType[];
   const error = state.error;
+  const products = state[categoryKey] as ProductType[];
+  const loading = state.categoryLoading[categoryKey] ?? false;
 
   // --- Dispatch
   const dispatch = useAppDispatch();

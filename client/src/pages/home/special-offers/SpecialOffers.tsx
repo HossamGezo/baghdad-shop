@@ -24,8 +24,12 @@ type SpecialOffersProps = React.ComponentProps<"div"> & {
 // --- Main Component
 const SpecialOffers = ({ excludeId, className, ...rest }: SpecialOffersProps) => {
   // --- Fetch SpecialOffers
-  const { loading, specialOffers, error } = useAppSelector((state) => state.products);
+  const state = useAppSelector((state) => state.products);
+  const { specialOffers, error } = state;
+
   const dispatch = useAppDispatch();
+
+  const loading = state.categoryLoading["specialOffers"] ?? false;
 
   useEffect(() => {
     if (!loading && specialOffers.length === 0) {
