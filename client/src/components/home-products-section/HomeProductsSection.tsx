@@ -1,5 +1,5 @@
 // --- Libraries
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // --- Utils
 import { cn } from "@utils/cn";
@@ -30,17 +30,46 @@ type HomeProductsSectionProps = React.ComponentProps<"section"> & {
 const HomeProductsSection = ({ excludeId, categoryKey, to, title, className, ...rest }: HomeProductsSectionProps) => {
   // --- Fetch Data
   const state = useAppSelector((state) => state.products);
-  const error = state.error;
   const products = state[categoryKey] as ProductType[];
+  const error = state.error;
+
   const loading = state.categoryLoading[categoryKey] ?? false;
+  const isFetched = state.fetchedCategories[categoryKey] ?? false;
+
+  // --- Lazy Loading State & Observer
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isFetched) {
+      setHasBeenVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasBeenVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isFetched]);
 
   // --- Dispatch
   const dispatch = useAppDispatch();
   useEffect(() => {
-    if (!loading && products.length === 0) {
+    if (hasBeenVisible && !loading && !isFetched) {
       dispatch(fetchProductsByCategory(categoryKey));
     }
-  }, [categoryKey, dispatch, products.length, loading]);
+  }, [categoryKey, dispatch, loading, isFetched, hasBeenVisible]);
 
   // --- Filtering Data
   const displayProducts = useMemo(() => {
@@ -49,7 +78,7 @@ const HomeProductsSection = ({ excludeId, categoryKey, to, title, className, ...
 
   // --- Return JSX
   return (
-    <section {...rest} className={cn(className)}>
+    <section ref={sectionRef} {...rest} className={cn("min-h-[250px]", className)}>
       <CustomTitle to={to} title={title} className="my-5" />
 
       {loading && (
