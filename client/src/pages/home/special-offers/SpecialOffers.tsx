@@ -1,5 +1,5 @@
 // --- Libraries
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // --- Utils
 import { cn } from "@utils/cn";
@@ -27,15 +27,42 @@ const SpecialOffers = ({ excludeId, className, ...rest }: SpecialOffersProps) =>
   const state = useAppSelector((state) => state.products);
   const { specialOffers, error } = state;
 
-  const dispatch = useAppDispatch();
-
   const loading = state.categoryLoading["specialOffers"] ?? false;
+  const isFetched = state.fetchedCategories["specialOffers"] ?? false;
+
+  // --- Lazy Loading State & Observer
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!loading && specialOffers.length === 0) {
+    if (isFetched) {
+      setHasBeenVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasBeenVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [isFetched]);
+
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (hasBeenVisible && !loading && !isFetched) {
       dispatch(fetchProductsByCategory("specialOffers"));
     }
-  }, [dispatch, specialOffers.length, loading]);
+  }, [dispatch, loading, isFetched, hasBeenVisible]);
 
   const displayProducts = useMemo(() => {
     return specialOffers.filter((item: ProductType) => item._id !== excludeId);
@@ -43,7 +70,7 @@ const SpecialOffers = ({ excludeId, className, ...rest }: SpecialOffersProps) =>
 
   // --- Return JSX
   return (
-    <div className={cn("mt-24 mb-10", className)} {...rest}>
+    <div ref={containerRef} className={cn("mt-24 mb-10 min-h-[300px]", className)} {...rest}>
       <CustomTitle title="Massive Deals Today – Only For 24 Hours" offer={true} className="mb-10" />
 
       {loading && (

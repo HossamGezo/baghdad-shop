@@ -11,18 +11,21 @@ import { fetchProductsByCategory } from "@features/products/productsSlice";
 // --- Main Component
 const Electronics = () => {
   // --- Fetching Data
-  const { loading, error, laptops, mobiles } = useAppSelector((state) => state.products);
+  const { loading, error, laptops, mobiles, fetchedCategories } = useAppSelector((state) => state.products);
+
+  const isLaptopsFetched = fetchedCategories["laptops"] ?? false;
+  const isMobilesFetched = fetchedCategories["mobiles"] ?? false;
 
   // --- Dispatch Data
   const dispatch = useAppDispatch();
   useEffect(() => {
-    if (!loading && laptops.length === 0) {
+    if (!loading && !isLaptopsFetched) {
       dispatch(fetchProductsByCategory("laptops"));
     }
-    if (!loading && mobiles.length === 0) {
+    if (!loading && !isMobilesFetched) {
       dispatch(fetchProductsByCategory("mobiles"));
     }
-  }, [dispatch, laptops.length, loading, mobiles.length]);
+  }, [dispatch, loading, isLaptopsFetched, isMobilesFetched]);
 
   return (
     <div>

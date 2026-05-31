@@ -11,16 +11,18 @@ import { fetchProductsByCategory } from "@features/products/productsSlice";
 // --- Main Component
 const Supermarket = () => {
   // --- Fetching Data from Redux
-  const { loading, error, supermarket } = useAppSelector((state) => state.products);
+  const { loading, error, supermarket, fetchedCategories } = useAppSelector((state) => state.products);
+
+  const isSupermarketFetched = fetchedCategories["supermarket"] ?? false;
 
   // --- Dispatch Action
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (!loading && supermarket.length === 0) {
+    if (!loading && !isSupermarketFetched) {
       dispatch(fetchProductsByCategory("supermarket"));
     }
-  }, [dispatch, supermarket.length, loading]);
+  }, [dispatch, loading, isSupermarketFetched]);
 
   // --- Return JSX
   return (

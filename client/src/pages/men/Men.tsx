@@ -11,18 +11,21 @@ import { fetchProductsByCategory } from "@features/products/productsSlice";
 // --- Main Component
 const Men = () => {
   // --- Fetching Data
-  const { loading, error, clothing, shoes } = useAppSelector((state) => state.products);
+  const { loading, error, clothing, shoes, fetchedCategories } = useAppSelector((state) => state.products);
+
+  const isClothingFetched = fetchedCategories["clothing"] ?? false;
+  const isShoesFetched = fetchedCategories["shoes"] ?? false;
 
   // --- Dispatch Data
   const dispatch = useAppDispatch();
   useEffect(() => {
-    if (!loading && clothing.length === 0) {
+    if (!loading && !isClothingFetched) {
       dispatch(fetchProductsByCategory("clothing"));
     }
-    if (!loading && shoes.length === 0) {
+    if (!loading && !isShoesFetched) {
       dispatch(fetchProductsByCategory("shoes"));
     }
-  }, [clothing.length, dispatch, loading, shoes.length]);
+  }, [dispatch, loading, isClothingFetched, isShoesFetched]);
 
   return (
     <div>

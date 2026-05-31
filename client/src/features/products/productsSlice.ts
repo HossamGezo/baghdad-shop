@@ -1,14 +1,8 @@
-// --- Libraries
 import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
 import axios from "axios";
-
-// --- Utils
 import api from "@utils/api";
-
-// --- Types
 import type { CategoriesType, ProductType } from "@/types/types";
 
-// --- Error Message
 const errorMsg = (error: unknown) => {
   if (axios.isAxiosError(error)) {
     return error.response?.data?.message || "Server Error";
@@ -16,7 +10,6 @@ const errorMsg = (error: unknown) => {
   return error instanceof Error ? error.message : "Something went wrong!";
 };
 
-// --- ProductsState (Types)
 type ProductsState = {
   loading: boolean;
   categoryLoading: Record<string, boolean>;
@@ -36,9 +29,21 @@ type ProductsState = {
   totalPages: number;
   currentPage: number;
   totalCount: number;
+  fetchedCategories: Record<string, boolean>;
 };
 
-// --- initialState
+type ProductCategoriesKeys = Exclude<
+  keyof ProductsState,
+  | "loading"
+  | "categoryLoading"
+  | "error"
+  | "singleProduct"
+  | "totalPages"
+  | "currentPage"
+  | "totalCount"
+  | "fetchedCategories"
+>;
+
 const initialState: ProductsState = {
   loading: false,
   categoryLoading: {},
@@ -58,14 +63,9 @@ const initialState: ProductsState = {
   totalPages: 0,
   currentPage: 1,
   totalCount: 0,
+  fetchedCategories: {},
 };
 
-/**
- * @desc Get All Products By Category (Supports Pagination)
- * @route /api/products?category&page&limit
- * @method GET
- * @access public
- */
 export const fetchProductsByCategory = createAsyncThunk<
   {
     products: ProductType[];
@@ -80,7 +80,6 @@ export const fetchProductsByCategory = createAsyncThunk<
   try {
     const category = typeof arg === "string" ? arg : arg.category;
     const page = typeof arg === "object" ? arg.page || 1 : 1;
-
     const limit = typeof arg === "object" ? arg.limit || 6 : 100;
 
     const response = await api.get(`/products?category=${category}&page=${page}&limit=${limit}`);
@@ -91,12 +90,6 @@ export const fetchProductsByCategory = createAsyncThunk<
   }
 });
 
-/**
- * @desc Get Product By Id
- * @route /api/products/:id
- * @method GET
- * @access public
- */
 export const fetchSingleProduct = createAsyncThunk<ProductType, { id: string }, { rejectValue: string }>(
   "products/single-product",
   async ({ id }, { rejectWithValue }) => {
@@ -109,12 +102,6 @@ export const fetchSingleProduct = createAsyncThunk<ProductType, { id: string }, 
   },
 );
 
-/**
- * @desc Add New Product
- * @route /api/products/add-product
- * @method POST
- * @access private (admin)
- */
 export const addProduct = createAsyncThunk<ProductType, FormData, { rejectValue: string }>(
   "products/add-product",
   async (formData, { rejectWithValue }) => {
@@ -129,12 +116,6 @@ export const addProduct = createAsyncThunk<ProductType, FormData, { rejectValue:
   },
 );
 
-/**
- * @desc Update Product
- * @route /api/products/:id
- * @method PUT
- * @access private (admin)
- */
 export const updateProduct = createAsyncThunk<ProductType, { id: string; formData: FormData }, { rejectValue: string }>(
   "products/update-product",
   async ({ id, formData }, { rejectWithValue }) => {
@@ -149,12 +130,6 @@ export const updateProduct = createAsyncThunk<ProductType, { id: string; formDat
   },
 );
 
-/**
- * @desc Delete Product
- * @route /api/products/:id
- * @method DELETE
- * @access private (admin)
- */
 export const deleteProduct = createAsyncThunk<
   { id: string; category: string },
   { id: string; category: string },
@@ -168,7 +143,6 @@ export const deleteProduct = createAsyncThunk<
   }
 });
 
-// --- Products Slice
 const productsSlice = createSlice({
   name: "products",
   initialState,
@@ -178,26 +152,19 @@ const productsSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // --- Fetch Products By Category "Fullfilled"
-
     builder.addCase(fetchProductsByCategory.fulfilled, (state, action) => {
+      state.loading = false;
       const { category, products, totalPages, currentPage, totalCount } = action.payload;
-
-      const key = category as keyof Omit<
-        ProductsState,
-        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
-      >;
+      const key = category as ProductCategoriesKeys;
 
       state[key] = products;
       state.totalPages = totalPages;
       state.currentPage = currentPage;
       state.totalCount = totalCount;
-
       state.categoryLoading[category] = false;
+      state.fetchedCategories[category] = true;
       state.error = "";
     });
-
-    // --- Fetch Single Product "Fullfilled"
 
     builder.addCase(fetchSingleProduct.fulfilled, (state, action) => {
       state.loading = false;
@@ -205,28 +172,18 @@ const productsSlice = createSlice({
       state.error = "";
     });
 
-    // --- Add Product "Fullfilled"
-
     builder.addCase(addProduct.fulfilled, (state, action) => {
       state.loading = false;
-      const key = action.payload.category as keyof Omit<
-        ProductsState,
-        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
-      >;
+      const key = action.payload.category as ProductCategoriesKeys;
       if (state[key]) {
         state[key].push(action.payload);
       }
       state.error = "";
     });
 
-    // --- Update Product "Fullfilled"
-
     builder.addCase(updateProduct.fulfilled, (state, action) => {
       state.loading = false;
-      const key = action.payload.category as keyof Omit<
-        ProductsState,
-        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
-      >;
+      const key = action.payload.category as ProductCategoriesKeys;
       const updatedProduct = action.payload;
       const index = state[key].findIndex((p) => p._id === updatedProduct._id);
       if (index !== -1) {
@@ -238,19 +195,12 @@ const productsSlice = createSlice({
       state.error = "";
     });
 
-    // --- Delete Product "Fullfilled"
-
     builder.addCase(deleteProduct.fulfilled, (state, action) => {
       state.loading = false;
       const { id, category } = action.payload;
-      const key = category as keyof Omit<
-        ProductsState,
-        "loading" | "categoryLoading" | "error" | "singleProduct" | "totalPages" | "currentPage" | "totalCount"
-      >;
+      const key = category as ProductCategoriesKeys;
       state[key] = state[key].filter((product) => product._id !== id);
     });
-
-    // --- Handling Pending & Rejected Cases
 
     builder.addMatcher(isAnyOf(fetchProductsByCategory.pending), (state, action) => {
       const arg = action.meta.arg;

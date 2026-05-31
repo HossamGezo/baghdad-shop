@@ -11,16 +11,18 @@ import { fetchProductsByCategory } from "@features/products/productsSlice";
 // --- Main Component
 const Automotive = () => {
   // --- Fetching Data from Redux
-  const { loading, error, automotive } = useAppSelector((state) => state.products);
+  const { loading, error, automotive, fetchedCategories } = useAppSelector((state) => state.products);
+
+  const isAutomotiveFetched = fetchedCategories["automotive"] ?? false;
 
   // --- Dispatch Action
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (!loading && automotive.length === 0) {
+    if (!loading && !isAutomotiveFetched) {
       dispatch(fetchProductsByCategory("automotive"));
     }
-  }, [dispatch, automotive.length, loading]);
+  }, [dispatch, loading, isAutomotiveFetched]);
 
   // --- Return JSX
   return (
