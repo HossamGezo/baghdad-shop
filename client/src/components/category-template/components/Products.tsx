@@ -33,14 +33,13 @@ const Products = ({
   const dispatch = useAppDispatch();
   const itemsPerPage = 6;
 
-  const { totalPages: serverTotalPages, currentPage: serverCurrentPage } = useAppSelector((state) => state.products);
-
-  const isServerPaged = currentProducts !== "all-products";
+  const {
+    totalPages: serverTotalPages,
+    currentPage: serverCurrentPage,
+    fetchedCategories,
+  } = useAppSelector((state) => state.products);
 
   const [localPage, setLocalPage] = useState<number>(0);
-
-  const page = isServerPaged ? serverCurrentPage - 1 : localPage;
-  const pages = isServerPaged ? serverTotalPages : Math.ceil(items.length / itemsPerPage) || 0;
 
   const filteredProducts = useMemo(() => {
     const result =
@@ -54,6 +53,12 @@ const Products = ({
 
     return result;
   }, [items, currentPrice, currentProducts]);
+
+  const isCategoryFetched = currentProducts !== "all-products" ? (fetchedCategories[currentProducts] ?? false) : false;
+  const isServerPaged = currentProducts !== "all-products" && !isCategoryFetched;
+
+  const page = isServerPaged ? serverCurrentPage - 1 : localPage;
+  const pages = isServerPaged ? serverTotalPages : Math.ceil(filteredProducts.length / itemsPerPage) || 0;
 
   const paginatedItems = useMemo(() => {
     if (isServerPaged) {

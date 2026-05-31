@@ -11,18 +11,21 @@ import { fetchProductsByCategory } from "@features/products/productsSlice";
 // --- Main Component
 const Kitchen = () => {
   // --- Fetching Data
-  const { loading, error, appliances, cookware } = useAppSelector((state) => state.products);
+  const { loading, error, appliances, cookware, fetchedCategories } = useAppSelector((state) => state.products);
+
+  const isAppliancesFetched = fetchedCategories["appliances"] ?? false;
+  const isCookwareFetched = fetchedCategories["cookware"] ?? false;
 
   // --- Dispatch Data
   const dispatch = useAppDispatch();
   useEffect(() => {
-    if (!loading && appliances.length === 0) {
+    if (!loading && !isAppliancesFetched) {
       dispatch(fetchProductsByCategory("appliances"));
     }
-    if (!loading && cookware.length === 0) {
+    if (!loading && !isCookwareFetched) {
       dispatch(fetchProductsByCategory("cookware"));
     }
-  }, [appliances.length, cookware.length, dispatch, loading]);
+  }, [dispatch, loading, isAppliancesFetched, isCookwareFetched]);
 
   return (
     <div>
