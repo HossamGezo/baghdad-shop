@@ -31,15 +31,17 @@ const ProductsList = () => {
   const state = useAppSelector((state) => state.products);
   const dispatch = useAppDispatch();
 
+  const fetchedCategories = state.fetchedCategories;
+
   // --- Logic: Dispatch all empty categories
   useEffect(() => {
     ALL_CATEGORIES.forEach((cat) => {
-      const currentCategory = state[cat];
-      if (currentCategory.length === 0) {
+      const isFetched = fetchedCategories[cat] ?? false;
+      if (!isFetched) {
         dispatch(fetchProductsByCategory(cat));
       }
     });
-  }, [state, dispatch]);
+  }, [fetchedCategories, dispatch]);
 
   const allProducts = useMemo(() => {
     return [
