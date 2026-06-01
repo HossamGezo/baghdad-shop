@@ -66,6 +66,11 @@ app.use(hpp());
 // --- Logger Middleware
 app.use(logger);
 
+// --- Health Check / Ping Endpoint
+app.get("/api/ping", (_req, res) => {
+  res.status(200).json({ status: "OK", message: "Server is awake!" });
+});
+
 // --- API Routers
 app.use("/api/users", UserRouter);
 app.use("/api/auth", AuthRouter);
