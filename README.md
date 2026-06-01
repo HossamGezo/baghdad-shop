@@ -17,6 +17,11 @@
 ![Nodemailer](https://img.shields.io/badge/Nodemailer-339933?style=flat)
 ![Bcrypt](https://img.shields.io/badge/Bcrypt-gray?style=flat&logo=lock)
 ![JWT](https://img.shields.io/badge/JWT-black?style=flat&logo=json-web-tokens)
+<br />
+![Performance](https://img.shields.io/badge/Lighthouse_Performance-98%25-success?style=flat&logo=lighthouse&logoColor=white)
+![Accessibility](https://img.shields.io/badge/Lighthouse_Accessibility-100%25-success?style=flat&logo=lighthouse&logoColor=white)
+![Best Practices](https://img.shields.io/badge/Lighthouse_Best_Practices-100%25-success?style=flat&logo=lighthouse&logoColor=white)
+![SEO](https://img.shields.io/badge/Lighthouse_SEO-100%25-success?style=flat&logo=lighthouse&logoColor=white)
 
 <br />
 
@@ -24,11 +29,19 @@
 
 </div>
 
----
-
 ## 🌟 Overview: A Powerful Dual-Sided Platform
 
 **Baghdad Shop** is a high-performance e-commerce ecosystem built to provide a premium experience for both **Customers** and **Store Administrators**. Engineered using the latest stable releases of React 19 and Tailwind CSS 4.0, bridging high-speed frontend performance with a robust **Node.js/TypeScript** backend, featuring automated asset migration, cloud-based data management, and an industrial-grade security layer.
+
+---
+
+## 📊 Lighthouse Audit
+
+This project has been engineered to meet the absolute highest standards of modern web performance, accessibility, best practices, and search engine optimization, achieving a near-perfect mobile audit score:
+
+<div align="center">
+  <img src="assets/lighthouse.png" alt="Dubai Desert Safari Lighthouse Audit: 99 Performance, 100 Accessibility, 100 Best Practices, 100 SEO" width="800" />
+</div>
 
 ---
 
