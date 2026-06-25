@@ -25,7 +25,7 @@
 
 <br />
 
-[**🌐 Live Demo**](https://baghdad-shop.netlify.app/)
+[**🌐 Live Demo**](https://baghdad-shop.vercel.app)
 
 </div>
 
